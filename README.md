@@ -6,7 +6,15 @@ Imprintly AI is an eBook platform built by [Zain Ul Abidin](https://zain-studio-
 
 > **Honest note on the "AI":** no AI API key is available for this project, so the drafting assistant is a **local template assistant** — it generates chapter outlines and writing prompts on the server from story-structure templates combined with your title, genre, premise and audience. It is labelled as such everywhere in the UI and API (`isAiModel: false`). The provider interface is structured so a real AI provider can plug in later via environment variables; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-<!-- Screenshots: add after production deploy (library, chapter editor, reader, assistant, mobile view). -->
+## Screenshots
+
+![Desktop](docs/screenshots/desktop-main.png)
+
+![Feature view](docs/screenshots/desktop-feature.png)
+
+![Mobile](docs/screenshots/mobile-main.png)
+
+
 
 ## Features
 
