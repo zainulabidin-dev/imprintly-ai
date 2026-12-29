@@ -15,7 +15,7 @@
   --gilt-bright: #ecd28a;
   --ink: #241a20;
   --ink-soft: #55434c;
-  --muted: #8d7a72;
+  --muted: #6f5a50; /* darkened: 6.2:1 on parchment (was 3.9:1) */
   --muted-on-dark: #c4b2a4;
   --line: #e2d3b8;
   --line-dark: rgba(201, 162, 75, 0.28);
@@ -304,11 +304,11 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .library-tools .field input, .library-tools .field select {
   background: rgba(19,13,22,0.55); color: var(--parchment); border-color: var(--line-dark);
 }
-.library-tools .field input::placeholder { color: var(--muted); }
+.library-tools .field input::placeholder { color: var(--muted-on-dark); }
 .library-tools .field select option { color: var(--ink); }
 
 .book-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1.7rem;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 1.7rem;
   perspective: 1400px;
 }
 .book-card {
@@ -365,7 +365,10 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .book-cover-category {
   text-transform: uppercase; letter-spacing: 0.26em; font-size: 0.68rem; font-weight: 750; color: var(--gilt-bright);
 }
-.book-cover-title { font-family: var(--serif); font-size: 1.95rem; line-height: 1.1; flex: 1; text-wrap: balance; }
+.book-cover-title { font-family: var(--serif); font-size: 1.95rem; line-height: 1.1; flex: 1; text-wrap: balance; overflow-wrap: break-word; }
+.book-card h3, .book-description, .book-author { overflow-wrap: break-word; }
+.hero > *, .editor-layout > *, .library-tools > * { min-width: 0; }
+input, select, textarea { max-width: 100%; }
 .book-cover-author { font-style: italic; color: var(--paper-dim); }
 .book-card-body { padding: 1.3rem 1.45rem 1.45rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; transform: translateZ(14px); }
 .book-card-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.35rem; }

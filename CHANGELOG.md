@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 (Usability fixes)
+- Usability pass: book-card tilt halved and paused over buttons/on keyboard focus so click targets stay still; muted text darkened for contrast (3.9:1 → 6.2:1 on parchment, placeholder lightened on dark); book grid can no longer overflow narrow viewports. Template-assistant labelling unchanged.
+
 ## 2026-12-29 (Premium UI redesign — Midnight Press)
 - Full visual redesign, function and honest labels preserved: deep ink-plum night with parchment surfaces, gilt foil and burgundy cloth; floating glass header; hero with CSS 3D book stack + pointer parallax and honest feature chips (local template assistant / sample labelling / export); library book cards tilt in 3D toward the pointer with a gilt light that follows the cursor and rotating cloth colours; drop-cap reader on a lit page; gilt progress thread, foil button sweeps, staggered entrances.
 - Accessibility/responsive: `prefers-reduced-motion` disables tilt/parallax/animation, tilt is mouse-only, focus rings kept, layouts collapse cleanly to phone width. Theme-color updated to match.
