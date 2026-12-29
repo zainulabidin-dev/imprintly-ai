@@ -1,7 +1,7 @@
 import ProgressBar from './ProgressBar.jsx';
-import { formatDate, formatNumber, STATUS_LABELS } from '../lib/format.js';
+import { formatDate, formatNumber, formatReadingTime, STATUS_LABELS } from '../lib/format.js';
 
-export default function BookCard({ book, onRead, onEdit, onDelete }) {
+export default function BookCard({ book, onRead, onEdit, onDelete, onExport }) {
   return (
     <article className="book-card">
       <div className="book-cover" aria-hidden="true">
@@ -22,7 +22,8 @@ export default function BookCard({ book, onRead, onEdit, onDelete }) {
           {book.chapterCount} {book.chapterCount === 1 ? 'chapter' : 'chapters'} ·{' '}
           {formatNumber(book.totalWords)} words
           {book.targetWordCount > 0 && <> of {formatNumber(book.targetWordCount)} target</>} ·
-          updated {formatDate(book.updatedAt)}
+          {formatReadingTime(book.readingTimeMinutes, { fromMinutes: true })} · updated{' '}
+          {formatDate(book.updatedAt)}
         </p>
         <ProgressBar label="Writing progress" percent={book.writingProgress} />
         <ProgressBar label="Reading progress" percent={book.readingProgress} />
@@ -33,6 +34,16 @@ export default function BookCard({ book, onRead, onEdit, onDelete }) {
           <button type="button" className="button" onClick={() => onEdit(book)}>
             Write / edit
           </button>
+          {onExport && (
+            <>
+              <button type="button" className="button" onClick={() => onExport(book, 'md')} aria-label={`Export ${book.title} as Markdown`}>
+                Export .md
+              </button>
+              <button type="button" className="button" onClick={() => onExport(book, 'txt')} aria-label={`Export ${book.title} as plain text`}>
+                Export .txt
+              </button>
+            </>
+          )}
           <button
             type="button"
             className="button button-danger-ghost"

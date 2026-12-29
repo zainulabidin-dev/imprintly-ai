@@ -41,5 +41,22 @@ export const api = {
     request(`/api/books/${bookId}/chapters/reorder`, json('POST', { orderedIds })),
   setReadingProgress: (bookId, chapterId) =>
     request(`/api/books/${bookId}/progress`, json('PATCH', { chapterId })),
+  exportBook: async (id, format = 'md') => {
+    let response;
+    try { response = await fetch(`${BASE_URL}/api/books/${id}/export?format=${format}`); }
+    catch { throw new Error('Could not reach the Imprintly server to export this manuscript.'); }
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.error || `Export failed (${response.status})`);
+    }
+    const disposition = response.headers.get('Content-Disposition') || '';
+    const filename = /filename="([^"]+)"/.exec(disposition)?.[1] || `manuscript.${format}`;
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a');
+    link.href = url; link.download = filename;
+    document.body.appendChild(link); link.click(); link.remove();
+    URL.revokeObjectURL(url);
+    return filename;
+  },
   generateOutline: (input) => request('/api/assistant/outline', json('POST', input)),
 };

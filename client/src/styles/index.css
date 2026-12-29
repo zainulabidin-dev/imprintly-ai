@@ -260,3 +260,6 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+.skip-link { position:absolute; left:-9999px; top:0; background:var(--charcoal); color:var(--ivory); padding:.7rem 1.1rem; z-index:100; border-radius:0 0 10px 0; }
+.skip-link:focus { left:0; }

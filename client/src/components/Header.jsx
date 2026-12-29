@@ -1,7 +1,7 @@
 export default function Header({ view, onNavigate }) {
   return (
     <header className="site-header">
-      <button type="button" className="brand" onClick={() => onNavigate({ name: 'library' })}>
+      <button type="button" className="brand" aria-label="Imprintly AI — go to library" onClick={() => onNavigate({ name: 'library' })}>
         <span className="brand-mark" aria-hidden="true">I</span>
         <span className="brand-text">
           <strong>Imprintly AI</strong>
@@ -13,6 +13,7 @@ export default function Header({ view, onNavigate }) {
           type="button"
           className={view === 'library' ? 'nav-link is-active' : 'nav-link'}
           onClick={() => onNavigate({ name: 'library' })}
+          aria-current={view === 'library' ? 'page' : undefined}
         >
           Library
         </button>
@@ -20,6 +21,7 @@ export default function Header({ view, onNavigate }) {
           type="button"
           className={view === 'assistant' ? 'nav-link is-active' : 'nav-link'}
           onClick={() => onNavigate({ name: 'assistant' })}
+          aria-current={view === 'assistant' ? 'page' : undefined}
         >
           Drafting assistant
         </button>

@@ -1,4 +1,4 @@
-import { countWords, slugId, clampPercent } from '../utils/text.js';
+import { countWords, slugId, clampPercent, readingTimeMinutes, slugifyFilename } from '../utils/text.js';
 import {
   NotFoundError,
   ValidationError,
@@ -26,7 +26,7 @@ export class BookService {
       ...chapter,
       position: index + 1,
       wordCount: countWords(chapter.body),
-    }));
+    })).map((c) => ({ ...c, readingTimeMinutes: readingTimeMinutes(c.wordCount) }));
     const totalWords = chapters.reduce((sum, chapter) => sum + chapter.wordCount, 0);
     const writingProgress = book.targetWordCount
       ? clampPercent((totalWords / book.targetWordCount) * 100)
@@ -43,6 +43,8 @@ export class BookService {
       chapters,
       chapterCount: chapters.length,
       totalWords,
+      readingTimeMinutes: readingTimeMinutes(totalWords),
+      averageChapterWords: chapters.length ? Math.round(totalWords / chapters.length) : 0,
       writingProgress,
       readingProgress,
     };
@@ -180,6 +182,44 @@ export class BookService {
       return draft;
     });
     return book;
+  }
+
+  /** Manuscript export as Markdown or plain text. Returns {filename, contentType, content}. */
+  async exportManuscript(id, format = 'md') {
+    const normalized = String(format || 'md').toLowerCase();
+    const kind = { md: 'md', markdown: 'md', txt: 'txt', text: 'txt' }[normalized];
+    if (!kind) throw new ValidationError('format must be "md" (Markdown) or "txt" (plain text)');
+    const book = await this.getBook(id); // throws NotFoundError
+    const stats = `${book.chapterCount} chapter${book.chapterCount === 1 ? '' : 's'} · ${book.totalWords.toLocaleString('en')} words · ~${book.readingTimeMinutes} min read`;
+    const meta = [book.author && `by ${book.author}`, book.category, book.status].filter(Boolean).join(' · ');
+    let content;
+    if (kind === 'md') {
+      const lines = [`# ${book.title}`, '', meta, '', `_${stats}_`, ''];
+      if (book.description) lines.push(book.description, '');
+      if (book.isSample) lines.push('> Sample / demo book exported from Imprintly AI.', '');
+      for (const ch of book.chapters) {
+        lines.push(`## ${ch.position}. ${ch.title}`, '');
+        lines.push((ch.body || '').trim() || '_[This chapter is still blank.]_', '');
+      }
+      if (!book.chapters.length) lines.push('_No chapters yet._', '');
+      content = lines.join('\n');
+    } else {
+      const rule = '='.repeat(Math.min(72, Math.max(12, book.title.length)));
+      const lines = [book.title, rule, meta, stats, ''];
+      if (book.description) lines.push(book.description, '');
+      if (book.isSample) lines.push('[Sample / demo book exported from Imprintly AI]', '');
+      for (const ch of book.chapters) {
+        lines.push(`${ch.position}. ${ch.title}`, '-'.repeat(Math.min(72, Math.max(8, ch.title.length + 3))), '');
+        lines.push((ch.body || '').trim() || '[This chapter is still blank.]', '');
+      }
+      if (!book.chapters.length) lines.push('No chapters yet.', '');
+      content = lines.join('\n');
+    }
+    return {
+      filename: `${slugifyFilename(book.title)}.${kind}`,
+      contentType: kind === 'md' ? 'text/markdown; charset=utf-8' : 'text/plain; charset=utf-8',
+      content,
+    };
   }
 
   async generateOutline(input) {

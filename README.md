@@ -6,15 +6,7 @@ Imprintly AI is an eBook platform built by [Zain Ul Abidin](https://zain-studio-
 
 > **Honest note on the "AI":** no AI API key is available for this project, so the drafting assistant is a **local template assistant** — it generates chapter outlines and writing prompts on the server from story-structure templates combined with your title, genre, premise and audience. It is labelled as such everywhere in the UI and API (`isAiModel: false`). The provider interface is structured so a real AI provider can plug in later via environment variables; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Screenshots
-
-![Desktop](docs/screenshots/desktop-main.png)
-
-![Feature view](docs/screenshots/desktop-feature.png)
-
-![Mobile](docs/screenshots/mobile-main.png)
-
-
+<!-- Screenshots: add after production deploy (library, chapter editor, reader, assistant, mobile view). -->
 
 ## Features
 
@@ -22,6 +14,8 @@ Imprintly AI is an eBook platform built by [Zain Ul Abidin](https://zain-studio-
 - **Create / edit / delete books** — title, author, category, status (draft / in progress / completed), target word count, description
 - **Chapter editor** — add, edit, delete and reorder chapters (move up/down), live per-chapter word count, unsaved-changes indicator
 - **Reading view** — serif reading page with chapter jump, previous/next navigation and resume-where-you-left-off
+- **Manuscript export** — download any book as Markdown (`.md`) or plain text (`.txt`) from its library card (`GET /api/books/:id/export?format=md|txt`), with title/author/category/status, description, word/reading-time stats and chapters in order; blank chapters and sample books are labelled in the file
+- **Word-count / reading-time stats** — total and per-chapter words, estimated reading time (200 wpm) and average chapter length on cards, editor and reader
 - **Progress tracking** — writing progress against your word-count target (or drafted-chapter share) and reading progress saved on the server
 - **Search + category filter** — find books by title, author or description, filtered by category
 - **Local template drafting assistant** — genre-aware chapter outlines with writing prompts from your inputs; create a draft book from an outline or append outline chapters to an existing book
@@ -110,6 +104,7 @@ Client (`client/.env`):
 | `POST` | `/api/books/:id/chapters` | Add a chapter |
 | `PATCH` / `DELETE` | `/api/books/:id/chapters/:chapterId` | Edit / delete a chapter |
 | `POST` | `/api/books/:id/chapters/reorder` | Reorder chapters (`{ orderedIds }`) |
+| `GET` | `/api/books/:id/export?format=md\|txt` | Download manuscript as Markdown or plain text (attachment) |
 | `PATCH` | `/api/books/:id/progress` | Save reading progress (`{ chapterId }`) |
 | `POST` | `/api/assistant/outline` | Local template outline (not real AI) |
 

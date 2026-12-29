@@ -48,6 +48,16 @@ export function createApiRouter(service, { storeMode }) {
     }),
   );
 
+  router.get(
+    '/books/:id/export',
+    asyncRoute(async (req, res) => {
+      const file = await service.exportManuscript(req.params.id, req.query.format || 'md');
+      res.setHeader('Content-Type', file.contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"`);
+      res.send(file.content);
+    }),
+  );
+
   router.patch(
     '/books/:id',
     asyncRoute(async (req, res) => {

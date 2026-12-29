@@ -37,7 +37,7 @@ Book {
 }
 ```
 
-Derived at read time (never stored): per-chapter `wordCount` and `position`, `chapterCount`, `totalWords`, `writingProgress` (words vs target, else share of drafted chapters) and `readingProgress` (position of `readingChapterId`).
+Derived at read time (never stored): per-chapter `wordCount`, `readingTimeMinutes` (200 wpm) and `position`, `chapterCount`, `totalWords`, book `readingTimeMinutes`, `averageChapterWords`, `writingProgress` (words vs target, else share of drafted chapters) and `readingProgress` (position of `readingChapterId`).
 
 ## Client state
 
@@ -52,4 +52,4 @@ Ivory / burgundy / charcoal premium editorial system: serif display type, double
 - No accounts/auth — the library is a single shared demo workspace. Production auth (JWT/sessions) plus per-user ownership is the natural next step.
 - In-memory mode loses books on restart; set `MONGODB_URI` for persistence.
 - The drafting assistant is template-based, not an AI model (see above) — outlines are scaffolds to rewrite, and are labelled that way in the product.
-- Chapters are plain text (blank line = new paragraph); rich text, cover uploads and eBook export (EPUB/PDF) are future work.
+- Chapters are plain text (blank line = new paragraph); manuscript export to Markdown/plain text ships (`GET /api/books/:id/export`), while rich text, cover uploads and eBook export (EPUB/PDF) are future work.

@@ -4,7 +4,7 @@ import BookForm from '../components/BookForm.jsx';
 import ChapterList from '../components/ChapterList.jsx';
 import ProgressBar from '../components/ProgressBar.jsx';
 import { api } from '../lib/api.js';
-import { countWords, formatNumber } from '../lib/format.js';
+import { countWords, formatNumber, formatReadingTime } from '../lib/format.js';
 
 export default function EditorView({ book, categories, onBack, onRead, onBookUpdated, notify }) {
   const [selectedId, setSelectedId] = useState(book.chapters[0]?.id || null);
@@ -95,7 +95,7 @@ export default function EditorView({ book, categories, onBack, onRead, onBookUpd
   }
 
   return (
-    <main className="page">
+    <main className="page" id="main-content">
       <div className="reader-toolbar">
         <button type="button" className="button" onClick={onBack}>
           ← Library
@@ -131,7 +131,9 @@ export default function EditorView({ book, categories, onBack, onRead, onBookUpd
         <h1>{book.title}</h1>
         <p className="book-meta">
           {book.chapterCount} chapters · {formatNumber(book.totalWords)} words
-          {book.targetWordCount > 0 && <> of {formatNumber(book.targetWordCount)} target</>}
+          {book.targetWordCount > 0 && <> of {formatNumber(book.targetWordCount)} target</>} ·{' '}
+          {formatReadingTime(book.readingTimeMinutes, { fromMinutes: true })} · avg{' '}
+          {formatNumber(book.averageChapterWords)} words/chapter
         </p>
         <ProgressBar label="Writing progress" percent={book.writingProgress} />
         <ProgressBar label="Reading progress" percent={book.readingProgress} />
@@ -203,7 +205,7 @@ export default function EditorView({ book, categories, onBack, onRead, onBookUpd
               </label>
               <div className="editor-footer">
                 <p className="book-meta" aria-live="polite">
-                  {formatNumber(countWords(draft.body))} words in this chapter
+                  {formatNumber(countWords(draft.body))} words in this chapter ({formatReadingTime(countWords(draft.body))})
                   {dirty ? ' · unsaved changes' : ' · saved'}
                 </p>
                 <button

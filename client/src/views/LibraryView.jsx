@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import BookCard from '../components/BookCard.jsx';
 import BookForm from '../components/BookForm.jsx';
+import { api } from '../lib/api.js';
 
 export default function LibraryView({ library, onRead, onEdit, onCreated, notify }) {
   const { books, categories, search, setSearch, category, setCategory, status, error, reload } =
@@ -26,8 +27,15 @@ export default function LibraryView({ library, onRead, onEdit, onCreated, notify
     }
   }
 
+  async function handleExport(book, format) {
+    try {
+      const filename = await api.exportBook(book.id, format);
+      notify(`Manuscript exported as ${filename}.`);
+    } catch (exportError) { notify(exportError.message, 'error'); }
+  }
+
   return (
-    <main className="page">
+    <main className="page" id="main-content">
       <section className="hero">
         <p className="eyebrow">Imprintly AI · eBook platform</p>
         <h1>Books, drafted page by page.</h1>
@@ -115,6 +123,7 @@ export default function LibraryView({ library, onRead, onEdit, onCreated, notify
                 onRead={onRead}
                 onEdit={onEdit}
                 onDelete={handleDelete}
+                onExport={handleExport}
               />
             ))}
           </div>

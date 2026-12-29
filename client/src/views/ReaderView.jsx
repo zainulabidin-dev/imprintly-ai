@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import ProgressBar from '../components/ProgressBar.jsx';
 import { api } from '../lib/api.js';
-import { formatNumber } from '../lib/format.js';
+import { formatNumber, formatReadingTime } from '../lib/format.js';
 
 export default function ReaderView({ book, onBack, onEdit, onBookUpdated, notify }) {
   const resumeIndex = Math.max(
@@ -23,7 +23,7 @@ export default function ReaderView({ book, onBack, onEdit, onBookUpdated, notify
 
   if (!book.chapters.length) {
     return (
-      <main className="page">
+      <main className="page" id="main-content">
         <button type="button" className="button" onClick={onBack}>
           ← Back to library
         </button>
@@ -41,7 +41,7 @@ export default function ReaderView({ book, onBack, onEdit, onBookUpdated, notify
   const paragraphs = (chapter.body || '').split(/\n{2,}/).filter(Boolean);
 
   return (
-    <main className="page reader-page">
+    <main className="page reader-page" id="main-content">
       <div className="reader-toolbar">
         <button type="button" className="button" onClick={onBack}>
           ← Library
@@ -75,7 +75,7 @@ export default function ReaderView({ book, onBack, onEdit, onBookUpdated, notify
         </label>
 
         <h2 className="reader-chapter-title">{chapter.title}</h2>
-        <p className="reader-meta">{formatNumber(chapter.wordCount)} words</p>
+        <p className="reader-meta">{formatNumber(chapter.wordCount)} words · {formatReadingTime(chapter.readingTimeMinutes, { fromMinutes: true })} · book total {formatNumber(book.totalWords)} words ({formatReadingTime(book.readingTimeMinutes, { fromMinutes: true })})</p>
         {paragraphs.length ? (
           paragraphs.map((paragraph, paragraphIndex) => (
             <p key={paragraphIndex} className="reader-paragraph">
