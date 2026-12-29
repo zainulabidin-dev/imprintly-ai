@@ -19,7 +19,7 @@ Imprintly AI is an eBook platform built by [Zain Ul Abidin](https://zain-studio-
 - **Progress tracking** — writing progress against your word-count target (or drafted-chapter share) and reading progress saved on the server
 - **Search + category filter** — find books by title, author or description, filtered by category
 - **Local template drafting assistant** — genre-aware chapter outlines with writing prompts from your inputs; create a draft book from an outline or append outline chapters to an existing book
-- **Responsive premium UI** — ivory / burgundy / charcoal editorial design, accessible labels and focus states, loading / empty / error states throughout
+- **Responsive premium UI** — “Midnight Press” design — deep ink-plum night, parchment pages, gilt foil and burgundy cloth, with CSS 3D book-card tilt, hero book-stack parallax and reduced-motion support, accessible labels and focus states, loading / empty / error states throughout
 - **Runs anywhere** — in-memory store for zero-setup demos; set `MONGODB_URI` to persist books in MongoDB through the same repository interface
 
 ## Stack
@@ -40,7 +40,7 @@ imprintly-ai/
 │       ├── views/           # LibraryView, EditorView, ReaderView, AssistantView
 │       ├── hooks/           # useBooks — library state, search/filter, mutations
 │       ├── lib/             # api client, formatting/word-count helpers
-│       └── styles/          # ivory/burgundy/charcoal editorial design system
+│       └── styles/          # Midnight Press design system (3D tilt, parallax, reduced-motion)
 ├── server/                  # Node + Express backend
 │   ├── src/
 │   │   ├── config/          # environment config

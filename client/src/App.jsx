@@ -64,6 +64,9 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <div className="ambient" aria-hidden="true">
+        <span /><span /><span /><span /><span /><span />
+      </div>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <Header view={view.name} onNavigate={setView} />
 

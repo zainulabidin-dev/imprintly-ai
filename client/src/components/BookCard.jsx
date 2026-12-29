@@ -2,8 +2,26 @@ import ProgressBar from './ProgressBar.jsx';
 import { formatDate, formatNumber, formatReadingTime, STATUS_LABELS } from '../lib/format.js';
 
 export default function BookCard({ book, onRead, onEdit, onDelete, onExport }) {
+  // Pointer-driven CSS 3D tilt; inert for touch and reduced-motion users.
+  function handlePointerMove(event) {
+    if (event.pointerType !== 'mouse') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    const el = event.currentTarget;
+    el.style.setProperty('--ry', `${(x - 0.5) * 9}deg`);
+    el.style.setProperty('--rx', `${(0.5 - y) * 7}deg`);
+    el.style.setProperty('--mx', `${x * 100}%`);
+    el.style.setProperty('--my', `${y * 100}%`);
+  }
+  function resetTilt(event) {
+    const el = event.currentTarget;
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
+  }
   return (
-    <article className="book-card">
+    <article className="book-card" onPointerMove={handlePointerMove} onPointerLeave={resetTilt}>
       <div className="book-cover" aria-hidden="true">
         <span className="book-cover-category">{book.category}</span>
         <span className="book-cover-title">{book.title}</span>

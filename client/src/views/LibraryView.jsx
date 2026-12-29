@@ -34,11 +34,23 @@ export default function LibraryView({ library, onRead, onEdit, onCreated, notify
     } catch (exportError) { notify(exportError.message, 'error'); }
   }
 
+  // Hero parallax: pointer position feeds CSS vars for the 3D book stack.
+  function handleHeroPointer(event) {
+    if (event.pointerType !== 'mouse') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    event.currentTarget.style.setProperty('--px', x.toFixed(3));
+    event.currentTarget.style.setProperty('--py', y.toFixed(3));
+  }
+
   return (
     <main className="page" id="main-content">
-      <section className="hero">
+      <section className="hero" onPointerMove={handleHeroPointer}>
+        <div className="hero-copy">
         <p className="eyebrow">Imprintly AI · eBook platform</p>
-        <h1>Books, drafted page by page.</h1>
+        <h1>Books, drafted <em>page by page.</em></h1>
         <p className="hero-lede">
           A quiet editorial workspace to plan, write and read your books — chapter by chapter,
           with honest progress tracking and a local template assistant for outlines.
@@ -52,6 +64,26 @@ export default function LibraryView({ library, onRead, onEdit, onCreated, notify
           >
             {showForm ? 'Close new book form' : 'Start a new book'}
           </button>
+        </div>
+        <ul className="hero-chips" aria-label="What is included">
+          <li>Local template assistant — not real AI</li>
+          <li>Sample books labelled “Sample / demo”</li>
+          <li>Export .md / .txt</li>
+          <li>Writing + reading progress</li>
+        </ul>
+        </div>
+        <div className="hero-stage" aria-hidden="true">
+          <div className="book-stack">
+            <div className="stack-book stack-book--back" />
+            <div className="stack-book stack-book--mid" />
+            <div className="stack-book stack-book--front">
+              <span className="stack-kicker">Imprintly Press</span>
+              <span className="stack-title">Your next<br />chapter</span>
+              <span className="stack-rule" />
+              <span className="stack-author">drafted page by page</span>
+            </div>
+            <div className="stack-shadow" />
+          </div>
         </div>
         {showForm && (
           <div className="panel">
