@@ -582,3 +582,4 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .chapter-editor .empty-state, .editor-sidebar .empty-state {
   color: var(--muted); border-color: var(--line); background: rgba(246,236,217,0.5);
 }
+.notice-error .button { background: #fff7f2; color: #6e1f16; border-color: #d99a8a; }
