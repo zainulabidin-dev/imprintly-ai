@@ -2,9 +2,13 @@ import express from 'express';
 import cors from 'cors';
 import { createApiRouter } from './routes/api.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { securityHeaders, writeRateLimit } from './middleware/security.js';
 
 export function createApp(service, { config, storeMode }) {
   const app = express();
+  app.disable('x-powered-by');
+  app.use(securityHeaders);
+  app.use('/api', writeRateLimit());
   app.use(
     cors({
       origin(origin, callback) {
