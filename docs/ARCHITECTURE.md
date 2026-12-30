@@ -16,14 +16,15 @@ Imprintly AI is a two-part eBook platform:
    - `MongoStore`: Mongoose model with chapters as embedded subdocuments, seeded on first connect; enabled by `MONGODB_URI`.
    Chapter edits persist by updating the whole book document, which keeps both stores behaviourally identical.
 4. **Drafting assistant** — a provider interface (`src/services/assistant/`):
-   - `localTemplateProvider` is the only shipped provider. No AI API key is available for this project, so it builds chapter outlines deterministically from genre story-structure templates (mystery, fantasy, science fiction, romance, business, self-development, plus a general arc) combined with the writer's title, genre, premise and audience. Every response carries `provider: "local-template"`, `isAiModel: false`, an honest label and a disclaimer — the UI shows all of it.
-   - `createAssistant(config)` selects the provider from `AI_PROVIDER`. Unknown values fall back to the local template assistant with an explicit `notice`, never silently pretending an AI model answered.
+   - `geminiProvider` sends the writer brief to Google Gemini using a server-side key, requests JSON-only output, validates the exact chapter count and required fields, and retries transient failures once.
+   - `localTemplateProvider` remains the no-key fallback and generates deterministic genre-aware outlines. Every response identifies the actual provider and whether a real AI model was used.
+   - `createAssistant(config)` selects Gemini only when `AI_PROVIDER=gemini` and `AI_API_KEY` is present. Missing keys and unknown providers use the local templates with an explicit notice. A Gemini request failure also returns a clearly labelled local outline rather than claiming AI generated it.
 
-### Plugging in a real AI provider later
+### Configure the Gemini provider
 
-1. Add `src/services/assistant/<provider>.js` implementing `{ id, label, isAiModel: true, generateOutline({ title, genre, premise, audience, chapterCount }) }` returning the same shape as the local provider (including `disclaimer`).
-2. Register it in the `PROVIDERS` map in `src/services/assistant/index.js`, reading its key from `AI_API_KEY` (already wired in `src/config/env.js`).
-3. Set `AI_PROVIDER=<id>` and `AI_API_KEY=...` in `server/.env`. No route, service or client changes are needed; the UI renders whatever label/disclaimer the provider returns.
+1. Set `AI_PROVIDER=gemini` and `AI_API_KEY=...` in the server environment. The default model is configurable through `AI_MODEL`; the key is never sent to the browser.
+2. Optionally set `AI_TIMEOUT_MS` (5–60 seconds; default 30 seconds).
+3. Check `GET /api/health` to see the selected provider. Each generated outline independently reports its real provider and `isAiModel` value, including after fallback.
 
 ## Data model
 
@@ -51,5 +52,5 @@ Ivory / burgundy / charcoal premium editorial system: serif display type, double
 
 - No accounts/auth — the library is a single shared demo workspace. Production auth (JWT/sessions) plus per-user ownership is the natural next step.
 - In-memory mode loses books on restart; set `MONGODB_URI` for persistence.
-- The drafting assistant is template-based, not an AI model (see above) — outlines are scaffolds to rewrite, and are labelled that way in the product.
+- The assistant uses Gemini only when configured; otherwise it generates local template outlines. Every output is labelled with the actual provider, and writers should review and edit generated content.
 - Chapters are plain text (blank line = new paragraph); manuscript export to Markdown/plain text ships (`GET /api/books/:id/export`), while rich text, cover uploads and eBook export (EPUB/PDF) are future work.
