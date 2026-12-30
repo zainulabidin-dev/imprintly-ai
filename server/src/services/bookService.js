@@ -225,6 +225,6 @@ export class BookService {
   async generateOutline(input) {
     const fields = validateOutlineInput(input);
     const outline = await this.assistant.provider.generateOutline(fields);
-    return { ...outline, notice: this.assistant.notice };
+    return { ...outline, notice: outline.notice || this.assistant.notice };
   }
 }
