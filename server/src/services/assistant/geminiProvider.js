@@ -121,8 +121,17 @@ export function createGeminiProvider(config) {
     id: "gemini",
     label: `Google Gemini · ${config.aiModel || "gemini-3.8-flash"}`,
     isAiModel: true,
-    generateOutline(input) {
-      return generateGeminiOutline(input, config);
+    async generateOutline(input) {
+      try {
+        return await generateGeminiOutline(input, config);
+      } catch (error) {
+        const fallback = await localTemplateProvider.generateOutline(input);
+        const reason = String(error?.message || "provider unavailable").slice(0, 120);
+        return {
+          ...fallback,
+          notice: `Gemini generation failed (${reason}). This outline was generated locally from templates; no AI model produced it.`,
+        };
+      }
     },
   };
 }
