@@ -116,8 +116,8 @@ export default function App() {
           Stack Developer.
         </p>
         <p className="footer-note">
-          The drafting assistant uses local templates, not a real AI model. Sample books are
-          labelled “Sample / demo”.
+          The drafting assistant reports its provider and whether a real AI model generated each outline.
+          Sample books are labelled “Sample / demo”.
         </p>
       </footer>
 
