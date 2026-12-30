@@ -1,3 +1,5 @@
+import { localTemplateProvider } from "./localTemplateProvider.js";
+
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -116,14 +118,14 @@ export async function generateGeminiOutline(input, config, fetchImpl = fetch, sl
   throw lastError;
 }
 
-export function createGeminiProvider(config) {
+export function createGeminiProvider(config, deps = {}) {
   return {
     id: "gemini",
     label: `Google Gemini · ${config.aiModel || "gemini-3.8-flash"}`,
     isAiModel: true,
     async generateOutline(input) {
       try {
-        return await generateGeminiOutline(input, config);
+        return await generateGeminiOutline(input, config, deps.fetchImpl || fetch, deps.sleepImpl || sleep);
       } catch (error) {
         const fallback = await localTemplateProvider.generateOutline(input);
         const reason = String(error?.message || "provider unavailable").slice(0, 120);
