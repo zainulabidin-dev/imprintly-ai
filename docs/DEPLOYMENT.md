@@ -28,7 +28,7 @@ homepage; the main data view should populate from the API.
 - Environment variables:
   - `CLIENT_ORIGIN` = your Vercel client URL (e.g. `https://imprintly-ai.vercel.app`)
   - `MONGODB_URI` = MongoDB Atlas connection string (recommended so books persist; omit for in-memory demo)
-  - `AI_PROVIDER` = `local` (the shipped template assistant; only change once a real AI provider is implemented and its `AI_API_KEY` is set)
+  - `AI_PROVIDER` = `gemini` to enable live Gemini generation, plus `AI_API_KEY` = your server-side Gemini key. Use `local` to disable model calls.
   - `PORT` is provided by the host automatically.
 
 Verify after deploy: open `https://<server-host>/api/health` — it should return `{"ok":true,...}` with the store mode and the honestly labelled assistant provider.
@@ -49,7 +49,7 @@ Redeploy the client after setting `VITE_SERVER_URL` (Vite bakes env vars at buil
 2. Search and filter by category; confirm results narrow correctly.
 3. Create a book, add two chapters, reorder them, and save chapter text; confirm word counts and writing progress update.
 4. Open the reader, move to the last chapter, return to the library and confirm reading progress is saved.
-5. Generate a template outline in the drafting assistant and confirm it is labelled "Local template assistant — not real AI"; create a draft book from it.
+5. Generate an outline. Confirm the response labels Gemini when live model generation succeeds, or local template mode when the key is absent or the provider falls back; create a draft book from it.
 6. Refresh the page; confirm books persist (only with `MONGODB_URI` set — in-memory mode resets on server restart).
 
 ## Single-service option
