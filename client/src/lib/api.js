@@ -20,6 +20,7 @@ async function request(path, options = {}) {
 const json = (method, body) => ({ method, body: JSON.stringify(body) });
 
 export const api = {
+  health: () => request('/api/health'),
   listBooks: ({ search = '', category = '' } = {}) => {
     const params = new URLSearchParams();
     if (search) params.set('search', search);
