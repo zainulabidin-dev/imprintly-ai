@@ -120,7 +120,7 @@ test('unknown AI provider falls back to local templates with a notice', async ()
   );
   const outline = await service.generateOutline({ title: 'Fallback Test' });
   assert.equal(outline.provider, 'local-template');
-  assert.match(outline.notice, /not available in this build/);
+  assert.match(outline.notice, /is not available/);
 });
 
 test('countWords handles empty and messy whitespace', () => {
