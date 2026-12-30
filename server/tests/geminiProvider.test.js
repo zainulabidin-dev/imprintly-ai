@@ -93,3 +93,16 @@ test('missing API key is rejected and assistant selection remains honest', async
   assert.equal(fallback.provider.isAiModel, false);
   assert.match(fallback.notice, /AI_API_KEY is missing/);
 });
+
+test('provider returns an honestly labelled local outline when Gemini is unavailable', async () => {
+  const provider = createGeminiProvider(config, {
+    fetchImpl: async () => { throw new Error('network unavailable'); },
+    sleepImpl: noSleep,
+  });
+  const result = await provider.generateOutline(input);
+  assert.equal(result.provider, 'local-template');
+  assert.equal(result.isAiModel, false);
+  assert.match(result.label, /not real AI/i);
+  assert.match(result.notice, /Gemini generation failed/);
+  assert.equal(result.chapters.length, 3);
+});
