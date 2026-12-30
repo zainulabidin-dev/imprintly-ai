@@ -4,7 +4,7 @@
 
 Imprintly AI is an eBook platform built by [Zain Ul Abidin](https://zain-studio-omega.vercel.app) with React, Node.js, Express and MongoDB (optional persistence). Plan a book, draft it chapter by chapter, track writing and reading progress, and read it back in a calm editorial reader.
 
-> **Honest note on the "AI":** no AI API key is available for this project, so the drafting assistant is a **local template assistant** — it generates chapter outlines and writing prompts on the server from story-structure templates combined with your title, genre, premise and audience. It is labelled as such everywhere in the UI and API (`isAiModel: false`). The provider interface is structured so a real AI provider can plug in later via environment variables; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+> **Honest note on the "AI":** the assistant supports a real server-side Google Gemini provider when `AI_PROVIDER=gemini` and `AI_API_KEY` are configured. Without a key it uses the local template assistant. If a live Gemini call fails, it returns a clearly labelled local fallback. The UI and API report the actual provider used for each outline (`isAiModel`).
 
 <!-- Screenshots: add after production deploy (library, chapter editor, reader, assistant, mobile view). -->
 
@@ -18,7 +18,7 @@ Imprintly AI is an eBook platform built by [Zain Ul Abidin](https://zain-studio-
 - **Word-count / reading-time stats** — total and per-chapter words, estimated reading time (200 wpm) and average chapter length on cards, editor and reader
 - **Progress tracking** — writing progress against your word-count target (or drafted-chapter share) and reading progress saved on the server
 - **Search + category filter** — find books by title, author or description, filtered by category
-- **Local template drafting assistant** — genre-aware chapter outlines with writing prompts from your inputs; create a draft book from an outline or append outline chapters to an existing book
+- **Writing assistant** — live Gemini chapter outlines when configured, with a deterministic local template fallback; create a draft book from an outline or append outline chapters to an existing book
 - **Responsive premium UI** — “Midnight Press” design — deep ink-plum night, parchment pages, gilt foil and burgundy cloth, with CSS 3D book-card tilt, hero book-stack parallax and reduced-motion support, accessible labels and focus states, loading / empty / error states throughout
 - **Runs anywhere** — in-memory store for zero-setup demos; set `MONGODB_URI` to persist books in MongoDB through the same repository interface
 
@@ -83,8 +83,8 @@ Server (`server/.env`):
 | `PORT` | `4000` | HTTP port |
 | `CLIENT_ORIGIN` | `http://localhost:5173` | Allowed CORS origin(s), comma-separated |
 | `MONGODB_URI` | _(empty)_ | Set to persist books in MongoDB; empty = in-memory demo mode |
-| `AI_PROVIDER` | `local` | Drafting assistant provider. Only `local` (template-based, not a real AI model) ships today |
-| `AI_API_KEY` | _(empty)_ | Reserved for a future real AI provider; unused by the local template assistant |
+| `AI_PROVIDER` | `local` | Use `gemini` for live Gemini generation, or `local` for template outlines |
+| `AI_API_KEY` | _(empty)_ | Server-side Gemini API key. Never expose it as a Vite/browser variable |
 
 Client (`client/.env`):
 
@@ -106,7 +106,7 @@ Client (`client/.env`):
 | `POST` | `/api/books/:id/chapters/reorder` | Reorder chapters (`{ orderedIds }`) |
 | `GET` | `/api/books/:id/export?format=md\|txt` | Download manuscript as Markdown or plain text (attachment) |
 | `PATCH` | `/api/books/:id/progress` | Save reading progress (`{ chapterId }`) |
-| `POST` | `/api/assistant/outline` | Local template outline (not real AI) |
+| `POST` | `/api/assistant/outline` | Outline from the configured provider; response labels Gemini or local fallback honestly |
 
 ## Tests and build
 
